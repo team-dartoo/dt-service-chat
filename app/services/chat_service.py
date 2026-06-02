@@ -17,6 +17,9 @@ class ChatService:
     def _default_title(self) -> str:
         return datetime.now(self._kst).strftime("[%y/%m/%d] %H:%M")
 
+    def _default_title_for_disclosure(self, disclosure_id: str) -> str:
+        return f"공시 Q&A {disclosure_id}"
+
     def _is_auto_generated_title(self, title: str) -> bool:
         return bool(re.fullmatch(r"\[\d{2}/\d{2}/\d{2}\] \d{2}:\d{2}", title))
 
@@ -35,13 +38,21 @@ class ChatService:
         username: str,
         title: Optional[str],
         request_id: str,
+        disclosure_id: Optional[str] = None,
     ) -> Conversation:
         aegra_thread_id = await self.aegra_client.create_thread(request_id)
+        if title:
+            resolved_title = title
+        elif disclosure_id:
+            resolved_title = self._default_title_for_disclosure(disclosure_id)
+        else:
+            resolved_title = self._default_title()
         conversation = Conversation(
             user_id=user_id,
             username=username,
-            title=title or self._default_title(),
+            title=resolved_title,
             aegra_thread_id=aegra_thread_id,
+            disclosure_id=disclosure_id,
         )
         db.add(conversation)
         db.commit()
@@ -68,7 +79,8 @@ class ChatService:
     ) -> dict[str, Any]:
         conversation = self._require_conversation(db, conversation_id, user_id)
         result = await self.aegra_client.run_message(
-            conversation.aegra_thread_id, content, request_id
+            conversation.aegra_thread_id, content, request_id,
+            disclosure_id=conversation.disclosure_id,
         )
         if self._is_auto_generated_title(conversation.title):
             conversation.title = content[:40]

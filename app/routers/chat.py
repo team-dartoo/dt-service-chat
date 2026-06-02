@@ -45,6 +45,7 @@ async def create_conversation(
         user.username,
         payload.title,
         request.state.request_id,
+        disclosure_id=payload.disclosure_id,
     )
 
 
