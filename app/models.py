@@ -14,5 +14,6 @@ class Conversation(Base):
     username = Column(String(255), nullable=False)
     title = Column(String(255), nullable=False, default="새 커리어 대화")
     aegra_thread_id = Column(String(128), nullable=False, unique=True, index=True)
+    disclosure_id = Column(String(14), nullable=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

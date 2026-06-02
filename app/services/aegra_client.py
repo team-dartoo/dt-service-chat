@@ -72,20 +72,27 @@ class AegraClient:
             return response.json()
 
     async def run_message(
-        self, thread_id: str, content: str, request_id: str
+        self,
+        thread_id: str,
+        content: str,
+        request_id: str,
+        disclosure_id: Optional[str] = None,
     ) -> dict[str, Any]:
         latest_messages: Optional[list[dict[str, Any]]] = None
         current_event = "message"
+        input_data: dict[str, Any] = {
+            "messages": [
+                {
+                    "type": "human",
+                    "content": content,
+                }
+            ]
+        }
+        if disclosure_id is not None:
+            input_data["disclosure_id"] = disclosure_id
         payload = {
             "assistant_id": self.assistant_id,
-            "input": {
-                "messages": [
-                    {
-                        "type": "human",
-                        "content": content,
-                    }
-                ]
-            },
+            "input": input_data,
             "stream_mode": "values",
         }
 
